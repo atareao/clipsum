@@ -1,0 +1,12 @@
+[package]
+name = "clipsum"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+lipsum = "0.9"
+clap = { version = "4.5", features = ["derive"] }
+rand = "0.8"
+
+[dev-dependencies]
+rand_chacha = "0.3"
