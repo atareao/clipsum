@@ -1,5 +1,11 @@
 # clipsum
 
+[![Rust](https://img.shields.io/badge/rust-1.70%2B-orange.svg)](https://www.rust-lang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Tests](https://img.shields.io/badge/tests-36%20passing-brightgreen.svg)](tests/)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/atareao/clipsum)
+[![GitHub](https://img.shields.io/badge/github-atareao%2Fclipsum-blue.svg)](https://github.com/atareao/clipsum)
+
 Generador de texto Lorem Ipsum para la terminal, escrito en Rust.
 
 ## 📝 Descripción
