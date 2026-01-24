@@ -27,18 +27,18 @@ jobs:
       - name: Rename binary
         run: |
           cd target/release
-          mv id3cli id3cli-linux-x86_64
+          mv clipsum clipsum-linux-x86_64
       
       - name: Generate SHA256 checksum
         run: |
           cd target/release
-          sha256sum id3cli-linux-x86_64 > id3cli-linux-x86_64.sha256
+          sha256sum clipsum-linux-x86_64 > clipsum-linux-x86_64.sha256
       
       - name: Upload Release Assets
         uses: softprops/action-gh-release@v1
         with:
           files: |
-            target/release/id3cli-linux-x86_64
-            target/release/id3cli-linux-x86_64.sha256
+            target/release/clipsum-linux-x86_64
+            target/release/clipsum-linux-x86_64.sha256
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
