@@ -32,7 +32,10 @@ clipsum/
 
 ### Binary (src/main.rs)
 
-- Uses `clap` with derive macros for CLI argument parsing
+- Uses `clap` with derive macros for CLI with subcommands
+- Subcommands: `words` (alias `w`), `sentences` (alias `s`), `paragraphs` (alias `p`)
+- Default subcommand: `paragraphs` (when no subcommand specified)
+- Global options: `--count`, `--min`, `--max`
 - Delegates to library functions
 - Handles error display and exit codes
 
@@ -67,11 +70,22 @@ clipsum/
 
 ### CLI Arguments
 
-- Use clap's derive macros
-- Short and long forms: `-c, --count`
+- Use clap's derive macros with subcommands (`#[derive(Subcommand)]`)
+- Subcommands: `words` (alias `w`), `sentences` (alias `s`), `paragraphs` (alias `p`)
+- Default subcommand: `paragraphs` when none specified
+- Global options with `global = true`: `-c/--count`, `--min`, `--max`
 - Document with doc comments (shown in --help)
 - Defaults for all optional arguments
 - Spanish descriptions for Spanish-speaking users
+- `--min` and `--max` apply to both sentences and paragraphs:
+  - Default: min=40, max=80
+  - If only min specified: max = min * 2
+  - If only max specified: min = max / 2
+  - If both specified: use given values
+  - **Validations:**
+    - min cannot be negative (show error and exit)
+    - max cannot be negative (show error and exit)
+    - If min=0 and max=0: use defaults (40, 80)
 
 ### Randomness
 
@@ -182,7 +196,7 @@ Currently none. Keep it simple.
 
 ### Run the app
 ```bash
-cargo run -- -c 10 -t words
+cargo run -- words -c 10
 ```
 
 ### Run tests
@@ -248,9 +262,9 @@ assert_eq!(result1, result2); // Deterministic
 
 ## Current Test Coverage
 
-- 36 total tests (all passing)
+- 47 total tests (all passing)
 - 12 unit tests (core functions)
 - 4 unit tests (paragraph lengths)
-- 20 integration tests (CLI)
+- 31 integration tests (CLI with subcommands, min/max auto-calculation, error validation)
 
 **Goal**: Maintain 100% test pass rate. Add tests for every new feature.

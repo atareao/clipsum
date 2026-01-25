@@ -43,19 +43,23 @@ pub fn generate_paragraphs<R: Rng>(rng: &mut R, count: usize, min_words: usize, 
 /// * `rng` - Generador de números aleatorios
 /// * `content_type` - Tipo de contenido: "words", "sentences", o "paragraphs"
 /// * `count` - Número de elementos a generar
-/// * `paragraph_length` - Rango de palabras por párrafo (min, max). Si es None, usa valores por defecto
+/// * `word_range` - Rango de palabras (min, max). Por defecto: (40, 80)
 pub fn generate_content<R: Rng>(
     rng: &mut R,
     content_type: &str,
     count: usize,
-    paragraph_length: Option<(usize, usize)>,
+    word_range: Option<(usize, usize)>,
 ) -> Result<String, String> {
-    let (min_words, max_words) = paragraph_length.unwrap_or((40, 80));
-    
     match content_type {
         "words" | "w" => Ok(generate_words(rng, count)),
-        "sentences" | "s" => Ok(generate_sentences(rng, count, 8, 15)),
-        "paragraphs" | "p" => Ok(generate_paragraphs(rng, count, min_words, max_words)),
+        "sentences" | "s" => {
+            let (min_words, max_words) = word_range.unwrap_or((40, 80));
+            Ok(generate_sentences(rng, count, min_words, max_words))
+        },
+        "paragraphs" | "p" => {
+            let (min_words, max_words) = word_range.unwrap_or((40, 80));
+            Ok(generate_paragraphs(rng, count, min_words, max_words))
+        },
         _ => Err(format!("Tipo de contenido inválido: '{}'. Use: words, sentences, o paragraphs", content_type)),
     }
 }

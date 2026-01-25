@@ -2,7 +2,7 @@
 
 [![Rust](https://img.shields.io/badge/rust-1.70%2B-orange.svg)](https://www.rust-lang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tests](https://img.shields.io/badge/tests-36%20passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-47%20passing-brightgreen.svg)](tests/)
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/atareao/clipsum)
 [![GitHub](https://img.shields.io/badge/github-atareao%2Fclipsum-blue.svg)](https://github.com/atareao/clipsum)
 
@@ -18,7 +18,7 @@ Generador de texto Lorem Ipsum para la terminal, escrito en Rust.
 - 📊 **Múltiples formatos**: Palabras, oraciones o párrafos
 - ⚙️ **Personalizable**: Controla la longitud de los párrafos
 - 🚀 **Rápido**: Escrito en Rust para máximo rendimiento
-- 🧪 **Bien probado**: 36 tests (unitarios + integración)
+- 🧪 **Bien probado**: 47 tests (unitarios + integración)
 
 ## 📦 Instalación
 
@@ -40,33 +40,46 @@ cargo install --path .
 ### Sintaxis básica
 
 ```bash
-clipsum [OPTIONS]
+clipsum [COMANDO] [OPTIONS]
 ```
+
+### Comandos
+
+| Comando | Abreviación | Descripción |
+|---------|-------------|-------------|
+| `words` | `w` | Genera palabras |
+| `sentences` | `s` | Genera oraciones |
+| `paragraphs` | `p` | Genera párrafos (por defecto) |
 
 ### Opciones
 
 | Opción | Descripción | Valor por defecto |
 |--------|-------------|-------------------|
 | `-c, --count <COUNT>` | Número de elementos a generar | `5` |
-| `-t, --type-content <TYPE>` | Tipo de contenido: `words`, `sentences`, `paragraphs` | `sentences` |
-| `--min-words <MIN>` | Mínimo de palabras por párrafo | `40` |
-| `--max-words <MAX>` | Máximo de palabras por párrafo | `80` |
+| `--min <MIN>` | Mínimo de palabras por sentence/paragraph | `40` (o `max/2` si solo se da max) |
+| `--max <MAX>` | Máximo de palabras por sentence/paragraph | `80` (o `min*2` si solo se da min) |
 | `-h, --help` | Muestra ayuda | - |
 | `-V, --version` | Muestra versión | - |
 
-### Abreviaturas
-
-Los tipos de contenido admiten abreviaturas:
-- `w` o `words` → Palabras
-- `s` o `sentences` → Oraciones
-- `p` o `paragraphs` → Párrafos
+**Nota sobre min/max:**
+- Por defecto: `min=40`, `max=80`
+- Si solo especificas `--min`: `max` será `min * 2`
+- Si solo especificas `--max`: `min` será `max / 2`
+- Si especificas ambos: se usan los valores dados
+- Solo se aplican a `sentences` y `paragraphs` (no a `words`)
+- **Validaciones:**
+  - `--min` no puede ser negativo
+  - `--max` no puede ser negativo
+  - Si min=0 y max=0, se usan los valores por defecto (40, 80)
 
 ## 💡 Ejemplos
 
 ### Generar 10 palabras
 
 ```bash
-clipsum -c 10 -t words
+clipsum words -c 10
+# o con abreviación
+clipsum w -c 10
 ```
 
 Salida:
@@ -77,22 +90,30 @@ Ullus investigandi veri, nisi inveneris, et quaerendi defatigatio turpis est.
 ### Generar 3 oraciones
 
 ```bash
-clipsum -c 3 -t sentences
+clipsum sentences -c 3
+# o con abreviación
+clipsum s -c 3
 ```
 
 Salida:
-```
+
+```text
 Hoc facillime perspici potest: Constituamus aliquem magnis. Ut Epicuro placet, nihil dolere, primum tibi recte. Fuisse. -- Torquem detraxit hosti.
 ```
 
-### Generar 2 párrafos
+### Generar 2 párrafos (o sin comando, por defecto)
 
 ```bash
-clipsum -c 2 -t paragraphs
+clipsum paragraphs -c 2
+# o simplemente
+clipsum -c 2
+# o con abreviación
+clipsum p -c 2
 ```
 
 Salida:
-```
+
+```text
 Quae ad quietem et ad eos cum suavitate afflueret et illaberetur, nec manus esse contenta posset nec ulla pars vacuitate doloris sine iucundo motu voluptatis. Sin autem summa voluptas est, ut necessariae nec opera multa nec impensa expleantur...
 
 'chaere,' inquam, 'Tite!' lictores, turma omnis chorusque: 'chaere, Tite!' hinc hostis mi Albucius, hinc inimicus. Sed iure Mucius. Ego autem mirari satis non queo unde hoc sit tam insolens domesticarum rerum fastidium...
@@ -101,11 +122,12 @@ Quae ad quietem et ad eos cum suavitate afflueret et illaberetur, nec manus esse
 ### Generar párrafos cortos (10-20 palabras)
 
 ```bash
-clipsum -c 3 -t paragraphs --min-words 10 --max-words 20
+clipsum paragraphs -c 3 --min 10 --max 20
 ```
 
 Salida:
-```
+
+```text
 Et voluptatibus maximis saepe priventur et durissimis animi doloribus torqueantur, sapientia est adhibenda.
 
 Etiam morati melius erimus, cum didicerimus quid natura postulet non intellegunt.
@@ -116,21 +138,42 @@ Oblivione obruamus et secunda iucunde ac suaviter meminerimus. Sed cum ea.
 ### Generar párrafos largos (100-150 palabras)
 
 ```bash
-clipsum -c 1 -t paragraphs --min-words 100 --max-words 150
+clipsum paragraphs -c 1 --min 100 --max 150
 ```
 
-### Usar abreviaturas
+### Generar oraciones cortas (3-5 palabras)
 
 ```bash
-clipsum -c 5 -t w        # 5 palabras
-clipsum -c 3 -t s        # 3 oraciones
-clipsum -c 2 -t p        # 2 párrafos
+clipsum sentences -c 10 --min 3 --max 5
+```
+
+Salida:
+
+```text
+Autem, si maxime. Quam interrogare aut. Ut. Aequitate, quam ostendis.
+```
+
+### Generar oraciones largas (20-30 palabras)
+
+```bash
+clipsum sentences -c 3 --min 20 --max 30
+```
+
+### Usar valores automáticos
+
+```bash
+# Solo min (max será min*2)
+clipsum sentences -c 5 --min 10      # min=10, max=20
+
+# Solo max (min será max/2)
+clipsum sentences -c 5 --max 30      # min=15, max=30
 ```
 
 ### Usar con valores por defecto
 
 ```bash
-clipsum                  # Genera 5 oraciones
+clipsum                  # Genera 5 párrafos (comando por defecto)
+clipsum -c 10            # Genera 10 párrafos
 ```
 
 ## 🏗️ Estructura del Proyecto
@@ -150,7 +193,7 @@ clipsum/
 
 ## 🧪 Testing
 
-El proyecto incluye una suite completa de 36 tests:
+El proyecto incluye una suite completa de 47 tests:
 
 ```bash
 # Ejecutar todos los tests
@@ -175,10 +218,12 @@ cargo test -- --nocapture
   - Aleatoriedad y determinismo
   - Longitudes personalizadas
 
-- ✅ Tests de integración (20 tests)
-  - Ejecución del binario completo
+- ✅ Tests de integración (31 tests)
+  - Ejecución del binario completo con subcomandos
   - Validación de argumentos CLI
   - Verificación de salida
+  - Prueba de valores automáticos min/max
+  - Validación de errores (valores negativos)
   - Códigos de error
   - Compatibilidad de opciones
 
